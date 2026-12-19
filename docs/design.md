@@ -1,8 +1,29 @@
 # Design and evaluation
 
-The portable unit is a single UTF-8 SKILL.md with a lowercase directory name, matching name field and a single quoted description. Core guidance stays in the file so that a shell-disabled session can use it once the client loads it. No skill requires a local script, subagent, MCP connection or private data. Public links are optional research pointers. Client-side loading and tool permissions vary.
+The portable unit is a single UTF-8 SKILL.md without a byte-order mark. Core guidance stays in the file so that a shell-disabled session can use it once the client loads it. No skill requires a local script, subagent, MCP connection or private data. Public links are optional research pointers. Client-side loading and tool permissions vary.
+
+## Supported metadata
+
+The native installers and Python validator accept this deliberately restricted YAML subset.
+
+```markdown
+---
+name: example-skill
+description: "A concise description of when to use the skill."
+---
+
+# Instructions
+
+Describe the procedure here.
+```
+
+The opening delimiter must be the first line. The name and description fields must occur exactly once in that order, with the shown spacing, followed by the closing delimiter. The name must begin with a lowercase ASCII letter, contain only lowercase ASCII letters, digits and hyphens, and match the catalogue directory. The description is one non-blank double-quoted line of literal text without backslash escapes, embedded quotes or control characters. The instruction body must contain non-whitespace content. LF and CRLF line endings are accepted and installed bytes are preserved. Invalid UTF-8, NUL and bare carriage returns are rejected.
+
+The native checks validate structure and selection. Repository validation additionally checks catalogue completeness, description uniqueness and the 30–320 character length guideline, scope instructions, scenarios, references and body-size limits. This subset does not parse general YAML or validate instruction quality.
 
 Write narrow descriptions with a positive trigger and scope exclusion. Omit invocation overrides to keep [automatic discovery](https://developers.openai.com/codex/skills) enabled. Treat selection as probabilistic. A routine edit should not invoke a full review. Multiple skills are appropriate when two genuinely separate concerns meet, such as a BLE parser and an integration lifecycle.
+
+Keep the repeated offline and shell-disabled restrictions in each independent skill. They follow the portable file when a client loads one skill without a shared profile. A future configurable deployment preference could reduce duplication if clients reliably apply shared instructions alongside every skill. Any such design should retain the offline default and require explicit owner action before changing access.
 
 The examples under agents and profiles are for comparison only. Model IDs may change. The example infrastructure profile disables spawned agents and assumes a clean base configuration. It cannot remove arbitrary inherited MCP servers. Check the effective tool list, workspace, project overrides and host restrictions independently. Preserve an existing hardened profile. Never move a connected production environment into a model session.
 
