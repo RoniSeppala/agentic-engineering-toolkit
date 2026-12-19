@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from fixtures import malformed_skills, valid_skill
+from fixtures import malformed_skills, malformed_utf8_sequences, valid_skill, valid_utf8_skill
 
 BASE = Path(__file__).resolve().parents[1]
 ENGINE = None
@@ -128,6 +128,12 @@ class Lifecycle(unittest.TestCase):
         before = other.read_bytes()
         other_source = self.repo / 'skills' / self.b / 'SKILL.md'
         other_source.write_bytes(before + b'\nUpdated\n')
+
+        def snapshot_state():
+            return {p.relative_to(self.state): p.read_bytes() if p.is_file() else None
+                    for p in self.state.rglob('*')}
+
+        state_before = snapshot_state()
         for label, raw in malformed_skills().items():
             with self.subTest(label=label):
                 self.source.write_bytes(raw)
@@ -135,19 +141,29 @@ class Lifecycle(unittest.TestCase):
                 self.assertEqual(self.live.read_bytes(), installed)
                 self.assertEqual(self.current.read_bytes(), installed)
                 self.assertEqual(other.read_bytes(), before)
+                self.assertEqual(snapshot_state(), state_before)
         self.source.unlink()
         self.invoke('install', self.b, self.a, fail=True)
         self.assertEqual(other.read_bytes(), before)
+        self.assertEqual(snapshot_state(), state_before)
         self.source.write_bytes(valid_skill())
         (self.repo / 'local').mkdir()
-        (self.repo / 'local' / 'ansible.md').write_bytes(b'\xff')
-        self.invoke('update', self.a, fail=True)
-        self.assertEqual(self.live.read_bytes(), installed)
+        for label, raw in malformed_utf8_sequences().items():
+            with self.subTest(preference=label):
+                (self.repo / 'local' / 'ansible.md').write_bytes(raw)
+                self.invoke('update', self.a, fail=True)
+                self.assertEqual(self.live.read_bytes(), installed)
+                self.assertEqual(snapshot_state(), state_before)
 
     def test_encoding(self):
+        for label, raw in malformed_utf8_sequences().items():
+            with self.subTest(validation=label):
+                self.source.write_bytes(valid_skill() + raw)
+                self.invoke('validate', self.a, fail=True)
+                self.assertFalse(self.root.exists())
         for newline in (b'\n', b'\r\n'):
             with self.subTest(newline=newline):
-                raw = valid_skill(newline=newline)
+                raw = valid_utf8_skill(newline=newline)
                 self.source.write_bytes(raw)
                 self.invoke('validate', self.a)
                 self.invoke('install', self.a)
@@ -277,11 +293,30 @@ class Lifecycle(unittest.TestCase):
         self.invoke('install', self.a, self.b)
         snapshot = self.backup(self.a, self.b)
         backup_dir = self.state / 'backups' / snapshot
-        (backup_dir / (self.b + '.md')).write_bytes(b'broken')
         self.invoke('remove', self.a, self.b)
-        self.invoke('restore', snapshot, self.a, self.b, fail=True)
-        self.assertFalse(self.live.exists())
+        for label, raw in (
+            ('metadata', b'broken'),
+            ('UTF-8', valid_skill(self.b) + malformed_utf8_sequences()['above Unicode maximum']),
+        ):
+            with self.subTest(backup=label):
+                (backup_dir / (self.b + '.md')).write_bytes(raw)
+                self.invoke('restore', snapshot, self.a, self.b, fail=True)
+                self.assertFalse(self.live.exists())
+                self.assertFalse(self.current.exists())
+
+    def test_invalid_utf8_recovery(self):
+        self.invoke('install', self.a)
+        snapshot = self.backup(self.a)
+        backup_file = self.state / 'backups' / snapshot / (self.a + '.md')
+        # Simulate the invalid content a previous Bash installer could deploy.
+        raw = self.live.read_bytes() + malformed_utf8_sequences()['above Unicode maximum']
+        self.live.write_bytes(raw)
+        backup_file.write_bytes(raw)
+        self.current.unlink()
+        self.invoke('recover', snapshot, self.a, fail=True)
         self.assertFalse(self.current.exists())
+        self.assertEqual(self.live.read_bytes(), raw)
+        self.assertEqual(backup_file.read_bytes(), raw)
 
 
 if __name__ == '__main__':

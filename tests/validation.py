@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from fixtures import malformed_skills, valid_skill
+from fixtures import malformed_skills, valid_utf8_skill
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.validate import parse_skill, private_path, private_text, repository_files
@@ -18,9 +18,10 @@ class Validation(unittest.TestCase):
             with self.subTest(label=label), self.assertRaises(ValueError):
                 parse_skill(raw, 'ansible')
         for newline in (b'\n', b'\r\n'):
-            description, body = parse_skill(valid_skill(newline=newline), 'ansible')
+            description, body = parse_skill(valid_utf8_skill(newline=newline), 'ansible')
             self.assertIn('café', description)
             self.assertIn('Instructions', body)
+            self.assertTrue(body.endswith('\U00010000\U0010ffff'))
 
     def test_sensitive_text(self):
         examples = (

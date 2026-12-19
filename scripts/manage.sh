@@ -42,7 +42,35 @@ validate_skill() {
     local file=$1 name=$2
     safe "$file"
     [[ -f $file ]] || die "Missing $name"
-    iconv -f UTF-8 -t UTF-8 "$file" >/dev/null 2>&1 || die "Invalid UTF-8: $name"
+    # Validate RFC 3629 byte ranges using numeric input, independent of locale.
+    LC_ALL=C od -A n -v -t u1 "$file" | LC_ALL=C awk '
+        {
+            for (i = 1; i <= NF; i++) {
+                byte = $i + 0
+                if (remaining) {
+                    if (byte < low || byte > high) { invalid = 1; exit }
+                    remaining--
+                    low = 128
+                    high = 191
+                } else if (byte >= 128) {
+                    low = 128
+                    high = 191
+                    if (byte >= 194 && byte <= 223) {
+                        remaining = 1
+                    } else if (byte >= 224 && byte <= 239) {
+                        remaining = 2
+                        if (byte == 224) low = 160
+                        if (byte == 237) high = 159
+                    } else if (byte >= 240 && byte <= 244) {
+                        remaining = 3
+                        if (byte == 240) low = 144
+                        if (byte == 244) high = 143
+                    } else { invalid = 1; exit }
+                }
+            }
+        }
+        END { exit (invalid || remaining) }
+    ' || die "Invalid UTF-8: $name"
     LC_ALL=C tr -d '\000' < "$file" | cmp -s "$file" - || die "Malformed $name"
     [[ $(tail -c 1 "$file") != $'\r' ]] || die "Malformed $name"
     LC_ALL=C awk -v name="$name" '
