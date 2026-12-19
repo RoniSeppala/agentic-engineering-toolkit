@@ -2,20 +2,46 @@ name: Verify toolkit
 on: [push, pull_request]
 permissions:
     contents: read
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
 jobs:
     verify:
         strategy:
+            fail-fast: false
             matrix:
                 os: [ubuntu-latest, windows-latest, macos-latest]
         runs-on: ${{ matrix.os }}
+        timeout-minutes: 15
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
-            - uses: actions/setup-python@v5
+            - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
               with:
                   python-version: '3.12'
             - run: python scripts/validate.py
+            - run: python tests/validation.py
+            - run: python -O tests/validation.py
             - run: python tests/lifecycle.py pwsh
+            - run: python -O tests/lifecycle.py pwsh
             - if: runner.os != 'Windows'
               run: python tests/lifecycle.py bash
+            - if: runner.os != 'Windows'
+              run: python -O tests/lifecycle.py bash
+    secrets:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+                  fetch-depth: 0
+            - name: Scan Git history with Gitleaks
+              shell: bash
+              run: |
+                  cd "$RUNNER_TEMP"
+                  curl --fail --silent --show-error --location --output gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+                  echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' | sha256sum --check
+                  tar -xzf gitleaks.tar.gz gitleaks
+                  ./gitleaks git --redact=100 --no-banner --log-opts="--all" "$GITHUB_WORKSPACE"
