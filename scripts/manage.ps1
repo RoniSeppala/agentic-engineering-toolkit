@@ -31,7 +31,7 @@ function Assert-Skill([string]$Path, [string]$Name) {
 }
 function Assert-SkillContent([byte[]]$Bytes, [string]$Name) {
     $raw = $utf8.GetString($Bytes).Replace("`r`n", "`n")
-    $match = [regex]::Match($raw, '\A---\nname: ([a-z][a-z0-9-]*)\ndescription: "([^"\\\x00-\x1f\x7f]+)"\n---\n([\s\S]*)\z')
+    $match = [regex]::Match($raw, '\A---\nname: ([a-z][a-z0-9-]*)\ndescription: "([^"\\\x00-\x1f\x7f-\x9f\u2028\u2029]+)"\n---\n([\s\S]*)\z')
     if (!$match.Success -or $match.Groups[1].Value -cne $Name -or
         [string]::IsNullOrWhiteSpace($match.Groups[2].Value) -or
         [string]::IsNullOrWhiteSpace($match.Groups[3].Value) -or

@@ -10,9 +10,9 @@ import tomllib
 
 BASE = Path(__file__).resolve().parents[1]
 WHITESPACE = ' \t\n\v\f\r\u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000'
-METADATA = re.compile(r'---\nname: ([a-z][a-z0-9-]*)\ndescription: "([^"\\\x00-\x1f\x7f]+)"\n---\n([\s\S]*)')
+METADATA = re.compile(r'---\nname: ([a-z][a-z0-9-]*)\ndescription: "([^"\\\x00-\x1f\x7f-\x9f\u2028\u2029]+)"\n---\n([\s\S]*)')
 PRIVATE_NETWORKS = tuple(ipaddress.ip_network(n) for n in ('10' + '.0.0.0/8', '172' + '.16.0.0/12', '192' + '.168.0.0/16', 'fc' + '00::/7'))
-ADDRESS = re.compile(r'(?<![\w.])(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-fA-F:]*:[0-9a-fA-F:]+)(?![\w.])')
+ADDRESS = re.compile(r'(?<![\w.])(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-fA-F:]*:[0-9a-fA-F:]+)(?!\w|\.\d)')
 SECRET = re.compile(
     r'-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----|'
     r'gh[pousr]_[A-Za-z0-9]{25,}|github_pat_[A-Za-z0-9_]{40,}|'
@@ -75,14 +75,17 @@ def main():
 
     require(len(set(names)) == len(names) == 17, 'Expected 17 unique names')
     require(sorted(p.name for p in (base / 'skills').iterdir()) == names, 'Catalogue mismatch')
+    count = lambda text: (len(text.encode()) + 3) // 4
+    unit = 'estimated tokens (UTF-8 bytes / 4)'
     if '--tokens' in sys.argv:
-        import tiktoken
-        encoding = tiktoken.get_encoding('o200k_base')
-        count = lambda text: len(encoding.encode(text))
-        unit = 'o200k_base tokens'
-    else:
-        count = lambda text: (len(text.encode()) + 3) // 4
-        unit = 'estimated tokens (UTF-8 bytes / 4)'
+        try:
+            import tiktoken
+        except ImportError:
+            pass
+        else:
+            encoding = tiktoken.get_encoding('o200k_base')
+            count = lambda text: len(encoding.encode(text))
+            unit = 'o200k_base tokens'
 
     rows = list(csv.DictReader((base / 'tests/scenarios.tsv').read_text(encoding='utf-8').splitlines(), delimiter='\t'))
     require(all(r['skill'] in names and r['criterion'] and r['prompt'] for r in rows), 'Invalid scenarios')
@@ -91,7 +94,9 @@ def main():
     for n in names:
         d = base / 'skills' / n
         require(bool(re.fullmatch('[a-z][a-z0-9-]+', n)), n)
-        require(d.is_dir() and not d.is_symlink() and [p.name for p in d.iterdir()] == ['SKILL.md'], 'Unsupported contents in ' + n)
+        if not d.is_dir() or d.is_symlink() or [p.name for p in d.iterdir()] != ['SKILL.md'] or (d / 'SKILL.md').is_symlink():
+            errors.append('Unsupported contents in ' + n)
+            continue
         try:
             description, body = parse_skill((d / 'SKILL.md').read_bytes(), n)
         except (OSError, ValueError):
@@ -123,7 +128,7 @@ def main():
             continue
         if p.suffix == '.toml':
             tomllib.loads(text)
-        for target in re.findall(r'(?<!!)\[[^\]\n]+\]\(([^)\n]+)\)', text) if p.suffix == '.md' else []:
+        for target in re.findall(r'\[[^\]\n]+\]\(([^)\n]+)\)', text) if p.suffix == '.md' else []:
             if not target.startswith(('https://', '#')):
                 require((p.parent / target.split('#')[0]).exists(), 'Missing reference ' + target)
         require(not private_text(text), 'Review private data: ' + str(rel))

@@ -36,4 +36,6 @@ def malformed_skills():
         'trailing bare CR': good + b'\r',
         'NUL': good + b'\0',
         'DEL description': good.replace(b'Synthetic', b'Synthetic\x7f'),
+        'Unicode control description': good.replace(b'Synthetic', 'Synthetic\u0081'.encode()),
+        'Unicode line separator description': good.replace(b'Synthetic', 'Synthetic\u2028'.encode()),
     }

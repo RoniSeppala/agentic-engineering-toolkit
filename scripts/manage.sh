@@ -55,7 +55,8 @@ validate_skill() {
         NR == 1 { if ($0 != "---") invalid = 1 }
         NR == 2 { if ($0 != "name: " name) invalid = 1 }
         NR == 3 {
-            if ($0 !~ /^description: "[^"\\[:cntrl:]]+"$/ || !nonblank(substr($0, 15, length($0) - 15))) invalid = 1
+            if ($0 !~ /^description: "[^"\\[:cntrl:]]+"$/ || $0 ~ /\302[\200-\237]|\342\200[\250\251]/ ||
+                !nonblank(substr($0, 15, length($0) - 15))) invalid = 1
         }
         NR == 4 { if ($0 != "---") invalid = 1 }
         NR > 4 { if (nonblank($0)) body = 1 }

@@ -1,12 +1,15 @@
 """Verify the structural metadata grammar and privacy rules with synthetic inputs."""
 import sys
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
 from fixtures import malformed_skills, valid_skill
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.validate import parse_skill, private_path, private_text
+from scripts.validate import parse_skill, private_path, private_text, repository_files
 
 
 class Validation(unittest.TestCase):
@@ -22,7 +25,7 @@ class Validation(unittest.TestCase):
     def test_sensitive_text(self):
         examples = (
             '10' + '.1.2.3', '172' + '.16.0.1', '172' + '.31.255.255', '192' + '.168.0.1',
-            'fc' + '00::1', 'FD' + 'ab:1234::2',
+            'fc' + '00::1', 'FD' + 'ab:1234::2', 'Address: 10' + '.1.2.3.', 'Address: [fd' + '00::1].',
             '-----BEGIN ' + 'OPENSSH PRIVATE KEY-----',
             '-----BEGIN ' + 'RSA PRIVATE KEY-----',
             'ghp_' + 'a' * 36, 'github_pat_' + 'b' * 60, 'sk-' + 'c' * 40,
@@ -46,6 +49,22 @@ class Validation(unittest.TestCase):
                 self.assertTrue(private_path(Path(value)))
         for value in ('templates/ansible.md', 'skills/ansible/SKILL.md', 'profiles/infrastructure.config.toml'):
             self.assertFalse(private_path(Path(value)))
+
+    @unittest.skipUnless(shutil.which('git'), 'Git not available')
+    def test_tracked_ignored_file_is_scanned(self):
+        with tempfile.TemporaryDirectory(prefix='aet privacy ') as folder:
+            root = Path(folder)
+            (root / '.gitignore').write_text('.env\n*.log\n', encoding='utf-8')
+            (root / '.env').write_text('Synthetic placeholder\n', encoding='utf-8')
+            (root / 'ignored.log').write_text('Synthetic log\n', encoding='utf-8')
+            (root / 'new.md').write_text('Synthetic document\n', encoding='utf-8')
+            subprocess.run(['git', 'init', '-q'], cwd=root, check=True, capture_output=True)
+            subprocess.run(['git', 'add', '-f', '.env'], cwd=root, check=True, capture_output=True)
+            candidates = {p.name for p in repository_files(root)}
+            self.assertIn('.env', candidates)
+            self.assertTrue(private_path(Path('.env')))
+            self.assertIn('new.md', candidates)
+            self.assertNotIn('ignored.log', candidates)
 
 
 if __name__ == '__main__':
