@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.1
+
 - Enforce the documented SKILL.md metadata, UTF-8 encoding and non-blank instruction body in both native installers before deployment.
 - Add explicit missing-state recovery from trusted, byte-matching backups, with conservative conflict handling and retry support.
 - Expand isolated lifecycle and privacy regression tests using standard-library unittest, including optimised Python runs.

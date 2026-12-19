@@ -18,7 +18,13 @@ A shell-disabled profile subsequently reported dedicated retrieval of the Ansibl
 
 These results rely on user-provided transcripts and model reports. Prompt wording and flags changed between runs. They establish neither individual flag necessity nor a technical guarantee of isolation. The tested personal profile allowed subagents. The distributed example disables them.
 
-## Unreleased maintenance (planned 0.1.1)
+## 0.1.1
+
+Released on 19 December 2026.
+
+- [Main branch verification](https://github.com/RoniSeppala/agentic-engineering-toolkit/actions/runs/50442419050) passed on Ubuntu, Windows and macOS.
+- [Release tag verification](https://github.com/RoniSeppala/agentic-engineering-toolkit/actions/runs/50442625450) passed on Ubuntu, Windows and macOS.
+- Gitleaks history scanning passed on both workflows.
 
 The 17 skill files and their descriptions remain unchanged, so the recorded token counts still apply. The expanded automated tests exercise strict metadata, UTF-8 and line endings, backup and recovery conflicts, repeated operations, simulated interruption and private-data heuristics. Local guarded runs passed on native Windows PowerShell, with supplemental Git Bash on Windows, using both normal and optimised Python. The workflow runs each native suite in both modes on its supported runner platforms and separately scans Git history. Consult the current [workflow runs](https://github.com/RoniSeppala/agentic-engineering-toolkit/actions/workflows/check.yml) for observed results. Recovery interruption is simulated at a completed state-file boundary; abrupt power loss, hostile concurrent local users and physical infrastructure are outside the test coverage.
 
