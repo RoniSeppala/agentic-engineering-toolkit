@@ -1,0 +1,15 @@
+# Verification record for 0.1.0
+
+- Tested in temporary user directories on Debian 13 with Bash and PowerShell 7.6.2. The archive was also exercised from a directory with spaces.
+- Both suites cover a non-writing preview, partial and full deployment, second install, unknown and duplicate selections, local overrides, managed conflicts, backup, update, removal, restoration and missing or malformed source.
+- Codex CLI 0.172.0-alpha.2 returned all 17 entries enabled through skills/list in an isolated user directory. The tool catalogue and actual invocation are different checks.
+- Name plus description strings total 577 tokens with o200k_base, excluding wrappers and personalisation. Instruction bodies range from 252 to 625 tokens. Short skills intentionally omit generic background.
+- 84 manual scenarios defined. No full model evaluation, live system access or hardware interaction. Native Windows and macOS installer suites and hosted CI were not independently verified during packaging.
+
+## User-reported Windows smoke tests
+
+Codex CLI 0.179.0 discovered the installed skills. A Home Assistant design question selected the Home Assistant and BLE skills. A basic JavaScript question reported no skills. Some early prompts restricted retrieval, so the first networking and maintenance runs were inconclusive.
+
+A shell-disabled profile subsequently reported dedicated retrieval of the Ansible instructions. The response identified the canary, rollback and check-mode guidance. A maintenance question reported five relevant skills. After saving the [optional feature settings](codex.md), a fresh infrastructure session reported loading networking-firewalls, docker-compose and proxmox for a guest VPN scenario.
+
+These results rely on user-provided transcripts and model reports. Prompt wording and flags changed between runs. They establish neither individual flag necessity nor a technical guarantee of isolation. The tested personal profile allowed subagents. The distributed example disables them.

@@ -1,0 +1,1 @@
+Consider mixed Proxmox guest filtering, NetBird or WireGuard overlays, UFW, nftables, Docker and a reverse proxy when relevant. Treat each as a possibility until supported by the supplied diagram or rules. Identify which layers independently enforce the policy.

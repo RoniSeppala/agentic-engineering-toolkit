@@ -1,0 +1,1 @@
+Prefer Home Assistant OS supported workflows. For Bluetooth integrations check both direct adapters and ESPHome proxy compatibility. Use a separate protocol library where justified. Assume no live instance access.

@@ -1,0 +1,21 @@
+# Skill catalogue
+
+| Skill | When to use it |
+|---|---|
+| [ansible](../skills/ansible/SKILL.md) | Design, diagnose or review Ansible inventories, plays, roles, collections, handlers and maintenance workflows. Skip ordinary YAML and unrelated automation. |
+| [architecture-review](../skills/architecture-review/SKILL.md) | Evaluate system boundaries, architectural alternatives or consequential refactors. Use for design decisions and architecture reviews. Skip ordinary implementation and local cleanup. |
+| [backup-disaster-recovery](../skills/backup-disaster-recovery/SKILL.md) | Design backup policies, recovery exercises, retention and restore plans involving files, databases, snapshots, ZFS or Proxmox Backup Server. Skip simple file copies. |
+| [bluetooth-low-energy](../skills/bluetooth-low-energy/SKILL.md) | Interpret BLE advertising, GATT services, characteristic payloads, notifications and connection behaviour. Use for authorised protocol analysis and parser design. Skip classic Bluetooth audio routing and unrelated binary formats. |
+| [dependency-evaluation](../skills/dependency-evaluation/SKILL.md) | Compare, introduce, replace or upgrade software dependencies where compatibility, support, cost, licensing or supply-chain risk affects the decision. Skip ordinary API usage. |
+| [docker-compose](../skills/docker-compose/SKILL.md) | Design or review Docker images, Compose services, persistent volumes, container networking and upgrades. Skip ordinary application code inside a container. |
+| [documentation-maintenance](../skills/documentation-maintenance/SKILL.md) | Write, reconcile or audit technical documentation, runbooks and setup instructions against implementation. Activate for material behaviour changes affecting users. Skip unrelated wording edits. |
+| [embedded-development](../skills/embedded-development/SKILL.md) | Review microcontroller firmware, peripherals, ESPHome, ESP-IDF, Arduino, Zephyr, interrupts and real-time state machines. Skip ordinary host code and simple use of an existing proxy. |
+| [home-assistant](../skills/home-assistant/SKILL.md) | Design or troubleshoot Home Assistant integrations, entities, automations, templates, HAOS or Bluetooth discovery. Use for lifecycle and compatibility questions. Skip general Python and unrelated home automation platforms. |
+| [linux-administration](../skills/linux-administration/SKILL.md) | Diagnose Linux services, boot, permissions, packages, filesystems and resource issues. Use for OS administration. Skip generic shell syntax, application logic and appliance-specific changes. |
+| [local-ai-benchmarking](../skills/local-ai-benchmarking/SKILL.md) | Design or interpret LLM inference benchmarks, routing policies, quantisation, GPU sizing and cost comparisons. Skip ordinary AI-assisted coding and generic hardware questions. |
+| [monitoring-observability](../skills/monitoring-observability/SKILL.md) | Design or troubleshoot Prometheus metrics, Grafana dashboards, PromQL, Loki, LogQL, Alloy pipelines and alert rules. Skip unrelated formatting or general statistics. |
+| [networking-firewalls](../skills/networking-firewalls/SKILL.md) | Trace layered traffic paths and evaluate effective firewall, routing, VPN, virtualisation, container, reverse proxy and NAT policy. Use for reachability and exposure questions. Skip ordinary HTTP client coding. |
+| [project-bootstrap](../skills/project-bootstrap/SKILL.md) | Establish a new software repository or prepare an existing project for agent-assisted development. Skip adding ordinary features to an established repository. |
+| [proxmox](../skills/proxmox/SKILL.md) | Evaluate Proxmox VE virtualisation, clustering, guest resources, storage, bridges, hardware passthrough and maintenance decisions. Skip unrelated Linux process questions. |
+| [security-review](../skills/security-review/SKILL.md) | Review defensive controls for authentication, authorisation, untrusted input, secrets, privilege changes and sensitive data handling. Skip formatting and purely cosmetic edits. |
+| [session-handover](../skills/session-handover/SKILL.md) | Prepare concise continuation notes when transferring unfinished work to another session, person or agent. Skip normal end-of-task summaries and routine progress updates. |

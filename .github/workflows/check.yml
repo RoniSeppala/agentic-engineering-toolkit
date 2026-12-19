@@ -1,0 +1,21 @@
+name: Verify toolkit
+on: [push, pull_request]
+permissions:
+    contents: read
+jobs:
+    verify:
+        strategy:
+            matrix:
+                os: [ubuntu-latest, windows-latest, macos-latest]
+        runs-on: ${{ matrix.os }}
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-python@v5
+              with:
+                  python-version: '3.12'
+            - run: python scripts/validate.py
+            - run: python tests/lifecycle.py pwsh
+            - if: runner.os != 'Windows'
+              run: python tests/lifecycle.py bash

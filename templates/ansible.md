@@ -1,0 +1,1 @@
+Prefer Linux package management and Docker Compose examples. Keep full maintenance distinct from unattended security updates. Separate management connectivity, package operations, service health and recovery.

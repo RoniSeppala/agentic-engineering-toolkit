@@ -1,0 +1,1 @@
+Prefer native PowerShell 7 or Bash commands for the current host, project-local dependencies, British English and four spaces where syntax and existing formatters permit. Familiar stacks include Python, TypeScript, Java, C and SQL.

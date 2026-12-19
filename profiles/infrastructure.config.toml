@@ -1,0 +1,19 @@
+# Example only. Review inherited settings and project overrides before use.
+sandbox_mode = "workspace-write"
+approval_policy = "never"
+web_search = "live"
+developer_instructions = """
+Provide static engineering advice using sanitised examples and public documentation. Shell and command execution are permanently disabled. Never execute shell commands, operating system interpreters or arbitrary code. Allow internal tool orchestration solely for dedicated skill discovery and retrieval, documentation queries and public research. Never use it for arbitrary network requests, unrelated file access or execution workarounds. Never delegate execution, use other threads, raise permissions or seek alternate execution routes. No live infrastructure access, including reads, credentials, authenticated sessions, sockets, private APIs or probes. No physical hardware access. Keep private details out of queries. Provide reviewable text, clearly labelled manual verification and rollback steps. Never claim runtime verification from configuration.
+"""
+[sandbox_workspace_write]
+network_access = false
+[features]
+shell_tool = false
+apps = false
+plugins = false
+computer_use = false
+browser_use = false
+memories = false
+request_permissions_tool = false
+[agents]
+enabled = false
